@@ -14,7 +14,7 @@ import argparse
 import secrets
 import string
 import sys
-
+import math
 
 def generate_password(length: int = 16, use_symbols: bool = True) -> str:
     """
@@ -65,6 +65,40 @@ def generate_password(length: int = 16, use_symbols: bool = True) -> str:
 
     return "".join(password_chars)
 
+def estimate_strength(password: str) -> tuple[float, str]:
+    """
+    Estime la force d'un mot de passe via son entropie en bits.
+
+    Returns:
+        Un tuple (entropie_en_bits, label_de_force)
+    """
+    pool_size = 0
+    if any(c in string.ascii_lowercase for c in password):
+        pool_size += 26
+    if any(c in string.ascii_uppercase for c in password):
+        pool_size += 26
+    if any(c in string.digits for c in password):
+        pool_size += 10
+    if any(c not in string.ascii_letters + string.digits for c in password):
+        pool_size += 32  # approximation pour les symboles
+
+    if pool_size == 0:
+        return 0.0, "vide"
+
+    entropy = len(password) * math.log2(pool_size)
+
+    if entropy < 28:
+        label = "très faible"
+    elif entropy < 36:
+        label = "faible"
+    elif entropy < 60:
+        label = "correct"
+    elif entropy < 128:
+        label = "fort"
+    else:
+        label = "très fort"
+
+    return round(entropy, 1), label
 
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -94,7 +128,9 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     try:
         for _ in range(args.count):
-            print(generate_password(length=args.length, use_symbols=not args.no_symbols))
+            pwd = generate_password(length=args.length, use_symbols=not args.no_symbols)
+            entropy, strength = estimate_strength(pwd)
+            print(f"{pwd}  (entropie: {entropy} bits — {strength})")
     except ValueError as e:
         print(f"Erreur : {e}", file=sys.stderr)
         return 1
