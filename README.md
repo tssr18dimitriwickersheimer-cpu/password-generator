@@ -18,7 +18,7 @@ afin de respecter les exigences classiques de complexité.
 ## Installation
 
 ```bash
-git clone https://github.com/<ton-username>/password-generator.git
+git clone https://github.com/D-Wicker/password-generator.git
 cd password-generator
 ```
 
@@ -47,7 +47,7 @@ python3 password_generator.py -l 32 -n 3 --no-symbols
 
 ```
 $ python3 password_generator.py --length 20
-Xk8#mQ2p!Rv7@nL4tYw$
+Xk8#mQ2p!Rv7@nL4tYw$  (entropie: 131.1 bits — très fort)
 ```
 
 ## Tests
@@ -60,7 +60,10 @@ python3 -m unittest test_password_generator.py -v
 
 ```
 .
-├── password_generator.py       # Script principal (CLI)
+├── .github/
+│   └── workflows/
+│       └── ci.yml              ---> Pipeline d'intégration continue
+├── password_generator.py       ---> Script principal (CLI)
 ├── test_password_generator.py  # Tests unitaires
 ├── README.md
 ├── .gitignore
@@ -69,7 +72,6 @@ python3 -m unittest test_password_generator.py -v
 
 ## Pistes d'évolution
 
-- [ ] Estimation de la force du mot de passe (entropie en bits)
 - [ ] Export vers un fichier / intégration avec un gestionnaire de mots de passe
 - [ ] Interface graphique simple (Tkinter) ou web (Flask)
 
